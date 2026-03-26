@@ -1,19 +1,36 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\OrderController;
+use App\Models\Product;
 
-// Halaman Depan (Katalog)
-Route::get('/', [OrderController::class, 'index']);
-
-// Auth (Bawaan Laravel Breeze/UI atau Manual)
-//Auth::routes(); 
-
-// Halaman Checkout (Harus Login)
-Route::middleware('auth')->group(function () {
-    Route::get('/checkout/{id}', [OrderController::class, 'checkout'])->name('checkout');
-    Route::get('/home', [OrderController::class, 'index'])->name('home'); // Redirect login ke sini
+// Halaman Utama (Katalog)
+Route::get('/', function () {
+    $products = Product::all();
+    return view('welcome', compact('products'));
 });
-Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Auth::routes();
+Route::get('/home', function() { return redirect('/'); });
+
+// Route Customer (Harus Login)
+Route::middleware(['auth'])->group(function () {
+    Route::post('/cart/add/{id}', [OrderController::class, 'addToCart'])->name('cart.add');
+    Route::get('/cart', [OrderController::class, 'cart'])->name('cart.index');
+    Route::post('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+    Route::get('/orders', [OrderController::class, 'history'])->name('orders.history');
+});
+
+// Route Admin (Harus Login & Role Admin)
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::post('/dashboard/status/{id}', [AdminController::class, 'updateStatus'])->name('status.update');
+    
+    Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
+    
+    Route::get('/products', [AdminController::class, 'products'])->name('products');
+    Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');
+    Route::delete('/products/{id}', [AdminController::class, 'destroyProduct'])->name('products.destroy');
+});

@@ -11,10 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Ini bagian yang benar untuk mengecualikan Webhook Xendit
+        
+        // 1. Matikan pengecekan CSRF khusus untuk URL Webhook Xendit
         $middleware->validateCsrfTokens(except: [
-            'api/xendit/callback',
+            'api/payment/webhook', 
         ]);
+
+        // 2. Daftarkan alias 'admin' untuk AdminMiddleware yang baru kita buat
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

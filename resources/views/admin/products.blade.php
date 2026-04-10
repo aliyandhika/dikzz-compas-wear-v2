@@ -13,6 +13,15 @@
 
     <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 md:col-span-2">
         <h3 class="text-xl font-bold mb-4">Tambah Produk</h3>
+        @if ($errors->any())
+    <div class="bg-red-600 p-3 rounded mb-4 text-white">
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>- {{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
         <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-2 gap-4">
             @csrf
             <input type="text" name="name" placeholder="Nama Produk" class="bg-gray-700 p-2 rounded" required>
@@ -40,12 +49,18 @@
             <img src="{{ asset($product->image) }}" alt="img" class="w-full h-32 object-cover mb-2 rounded bg-gray-900">
             <h4 class="font-bold">{{ $product->name }}</h4>
             <p class="text-sm text-gray-400 mb-2">{{ $product->category->name }} | Rp {{ $product->price }}</p>
+            <p class="text-sm text-green-400 mb-3 font-bold">Stok: {{ $product->stock }}</p>
         </div>
-        <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="w-full bg-red-600 py-1 rounded text-sm hover:bg-red-500">Hapus Produk</button>
-        </form>
+        
+        <div class="flex gap-2">
+            <a href="{{ route('admin.products.edit', $product->id) }}" class="w-full text-center bg-yellow-600 py-1 rounded text-sm hover:bg-yellow-500 text-white">Edit Stok</a>
+            
+            <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="w-full">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="w-full bg-red-600 py-1 rounded text-sm hover:bg-red-500 text-white">Hapus</button>
+            </form>
+        </div>
     </div>
     @endforeach
 </div>

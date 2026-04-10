@@ -8,5 +8,20 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     use HasFactory;
-    protected $guarded = [];
+
+    // Ngasih izin buat ngisi data produk dari web (Biar nggak error kayak kategori tadi)
+    protected $fillable = [
+        'category_id', 
+        'name', 
+        'price', 
+        'stock', 
+        'description', 
+        'image'
+    ];
+
+    // Ngajarin Laravel cara nyambungin Produk ke Kategori
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

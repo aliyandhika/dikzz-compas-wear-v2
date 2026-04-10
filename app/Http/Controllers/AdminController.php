@@ -58,4 +58,18 @@ class AdminController extends Controller
         $product->delete();
         return back()->with('success', 'Produk dihapus!');
     }
+    public function editProduct($id)
+    {
+        $product = \App\Models\Product::findOrFail($id);
+        return view('admin.edit_product', compact('product'));
+    }
+
+    public function updateProduct(\Illuminate\Http\Request $request, $id)
+    {
+        $product = \App\Models\Product::findOrFail($id);
+        $product->stock = $request->stock;
+        $product->save();
+
+        return redirect()->route('admin.products')->with('success', 'Stok berhasil diupdate!');
+    }
 }

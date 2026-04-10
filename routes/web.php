@@ -7,10 +7,10 @@ use App\Http\Controllers\OrderController;
 use App\Models\Product;
 
 // Halaman Utama (Katalog)
-Route::get('/', function () {
-    $products = Product::all();
-    return view('welcome', compact('products'));
-});
+Route::get('/', [OrderController::class, 'index'])->name('home');
+
+// Halaman Detail Produk
+Route::get('/product/{id}', [OrderController::class, 'show'])->name('product.show');
 
 Auth::routes();
 Route::get('/home', function() { return redirect('/'); });
@@ -19,6 +19,7 @@ Route::get('/home', function() { return redirect('/'); });
 Route::middleware(['auth'])->group(function () {
     Route::post('/cart/add/{id}', [OrderController::class, 'addToCart'])->name('cart.add');
     Route::get('/cart', [OrderController::class, 'cart'])->name('cart.index');
+    Route::delete('/cart/remove/{id}', [OrderController::class, 'removeFromCart'])->name('cart.remove');
     Route::post('/checkout', [OrderController::class, 'checkout'])->name('checkout');
     Route::get('/orders', [OrderController::class, 'history'])->name('orders.history');
 });
@@ -33,4 +34,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/products', [AdminController::class, 'products'])->name('products');
     Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');
     Route::delete('/products/{id}', [AdminController::class, 'destroyProduct'])->name('products.destroy');
+
+    // ---> INI ROUTE EDIT PRODUKNYA <---
+    Route::get('/products/{id}/edit', [AdminController::class, 'editProduct'])->name('products.edit');
+    Route::put('/products/{id}', [AdminController::class, 'updateProduct'])->name('products.update');
 });

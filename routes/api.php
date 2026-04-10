@@ -4,5 +4,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrderController;
 
-// Route Webhook Xendit (CSRF harus dimatikan untuk route ini)
-Route::post('/xendit/callback', [OrderController::class, 'webhook']);
+// Cukup tulis '/webhook' aja, jangan '/api/webhook'
+// Karena file ini otomatis nambahin awalan '/api' dari sananya.
+Route::post('/webhook', [OrderController::class, 'webhook']);

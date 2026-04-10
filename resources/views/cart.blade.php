@@ -12,7 +12,7 @@
                     <th class="pb-2">Harga</th>
                     <th class="pb-2">Qty</th>
                     <th class="pb-2">Subtotal</th>
-                </tr>
+                    <th class="pb-2 text-right">Aksi</th> </tr>
             </thead>
             <tbody>
                 @foreach($items as $item)
@@ -21,6 +21,15 @@
                     <td class="py-4">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
                     <td class="py-4">{{ $item->quantity }}</td>
                     <td class="py-4">Rp {{ number_format($item->price * $item->quantity, 0, ',', '.') }}</td>
+                    <td class="py-4 text-right">
+                        <form action="{{ route('cart.remove', $item->id) }}" method="POST" class="inline-block">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-500 font-bold">
+                                Hapus
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 @endforeach
             </tbody>
